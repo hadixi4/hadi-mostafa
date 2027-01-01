@@ -68,6 +68,17 @@ public function update(Request $request, $id)
     return redirect()->back()
         ->with('success', 'Property updated successfully');
 }
+//داله حذف عقار 
+public function destroy($id)
+{
+    $property = Property::findOrFail($id);
+
+    $property->delete();
+
+    return response()->json([
+        'message' => 'Property deleted successfully'
+    ]);
+}
 }
 
 
