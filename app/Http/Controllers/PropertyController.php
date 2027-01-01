@@ -2,83 +2,55 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Property;
+use Illuminate\Http\Request;
 
 class PropertyController extends Controller
 {
-    //داله ترجع كل العقارات بل قاعده
-    public function index()
-    {
-        $properties=Property::all();
-        return $properties;
-    }
-    //داله بترجع عقار واحد حسب رقمه 
-    public function show($id)
-    {
-        $property=Property::findorfail($id);
-        return $property;
-    }
-    //داله بتسمح باضافه عقار
-    public function store(Request $request)
-    {
-    $request->validate([
-    'title'=>
-    'required','string',
-    'description'=>
-    'required','string',
-    'price'=>
-    'required','numeric',
-    'address'=>
-    'required','string',
-    'type'=>
-    'required','in:house,shop,land',
-    'status'=>
-    'required','in:availabel,under_rent,sold'
-    ]);
-    //بحفظ بيانات المؤجر بقاعدخ البيانات
-    $property = Property::create([
-        'user_id' => auth()->id(),
-        'title' => $request->title,
-        'description' => $request->description,
-        'price' => $request->price,
-        'address' => $request->address,
-        'type' => $request->type,
-        'status' => $request->status,
-    ]);
-
-    return $property;
-}
-//تابع بيسمح بتعديل بيانات العقار 
-public function update(Request $request, $id)
-{
-    $property = Property::findOrFail($id);
-
-    $request->validate([
+    private array $rules = [
         'title' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'price' => 'required|numeric',
-        'address' => 'required|string',
+        'description' => 'required|string',
+        'price' => 'required|numeric|min:0',
+        'address' => 'required|string|max:255',
         'type' => 'required|in:house,shop,land',
         'status' => 'required|in:available,under_rent,sold',
-    ]);
+    ];
 
-    $property->update($request->all());
+    public function index()
+    {
+        return Property::with('images')->get();
+    }
 
-    return redirect()->back()
-        ->with('success', 'Property updated successfully');
-}
-//داله حذف عقار 
-public function destroy($id)
-{
-    $property = Property::findOrFail($id);
+    public function show(Property $property)
+    {
+        return $property->load('images');
+    }
 
-    $property->delete();
+    public function store(Request $request)
+    {
+        abort_unless($request->user()->role === 'owner', 403);
 
-    return response()->json([
-        'message' => 'Property deleted successfully'
-    ]);
-}
+        // العقار بينضاف باسم المستخدم المسجل دخول
+        $property = $request->user()->properties()->create($request->validate($this->rules));
+
+        return response()->json($property, 201);
+    }
+
+    public function update(Request $request, Property $property)
+    {
+        abort_unless($property->user_id === $request->user()->id, 403);
+        $property->update($request->validate($this->rules));
+
+        return $property;
+    }
+
+    public function destroy(Request $request, Property $property)
+    {
+        abort_unless($property->user_id === $request->user()->id, 403);
+        $property->delete();
+
+        return ['message' => 'Property deleted successfully'];
+    }
 }
 
 

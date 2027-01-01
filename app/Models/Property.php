@@ -6,24 +6,32 @@ use Illuminate\Database\Eloquent\Model;
 
 class Property extends Model
 {
-    //الحقول المسموحه
+    // الحقول المسموحة
     protected $fillable = [
         'user_id',
-        'titel',
+        'title',
         'description',
         'price',
         'address',
         'type',
-        'status'
+        'status',
     ];
-    //العقار لمستخدم واحد
-    public function user(){
-        return $this->belongsto(User::class);
-    }//العقار له عده صور
-    public function images(){
+
+    // العقار لمستخدم واحد
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // العقار له عدة صور
+    public function images()
+    {
         return $this->hasMany(PropertyImage::class);
-    }//العقار لديه عده طلبات ايجار
-    public function rentalRequests(){
+    }
+
+    // العقار له عدة طلبات إيجار
+    public function rentalRequests()
+    {
         return $this->hasMany(RentalRequest::class);
     }
 }
