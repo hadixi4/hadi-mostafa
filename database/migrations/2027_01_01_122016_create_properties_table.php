@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('properties', function (Blueprint $table) {
             $table->id();
             $table->enum('type',['house','shop','land'])->default('house');
-            $table->enum('status',['available','under_rent','sold'])->default('available');
+            $table->enum('status',['availabel','under_rent','sold'])->default('available');
             $table->decimal('price',10,2);
             $table->string('title');
             $table->string('address');

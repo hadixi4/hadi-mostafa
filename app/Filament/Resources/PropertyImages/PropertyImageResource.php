@@ -18,7 +18,7 @@ class PropertyImageResource extends Resource
 {
     protected static ?string $model = PropertyImage::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
     public static function form(Schema $schema): Schema
     {
@@ -28,13 +28,6 @@ class PropertyImageResource extends Resource
     public static function table(Table $table): Table
     {
         return PropertyImagesTable::configure($table);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
     }
 
     public static function getPages(): array

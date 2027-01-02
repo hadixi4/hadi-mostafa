@@ -1,51 +1,39 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Filament\Resources\RentalRequests\Schemas;
 
-use App\Models\Property;
-use App\Models\RentalRequest;
-use Illuminate\Http\Request;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Schema;
 
-class RentalRequestController extends Controller
+class RentalRequestForm
 {
-    // طلباتي، أو الطلبات الواصلة على عقاراتي
-    public function index(Request $request)
+    public static function configure(Schema $schema): Schema
     {
-        $id = $request->user()->id;
+        return $schema
+            ->components([
+                Select::make('property_id')
+                    ->label('العقار')
+                    ->relationship('property', 'title')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
 
-        return RentalRequest::with('property')
-            ->where('user_id', $id)
-            ->orWhereHas('property', fn ($q) => $q->where('user_id', $id))
-            ->get();
-    }
+                Select::make('user_id')
+                    ->label('المستخدم / مقدم الطلب')
+                    ->relationship('user', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
 
-    // الزبون بيبعت طلب إيجار
-    public function store(Request $request, Property $property)
-    {
-        abort_unless($request->user()->role === 'customer', 403);
-        abort_unless($property->status === 'available', 422, 'Property is not available');
-
-        $rental = $property->rentalRequests()->firstOrCreate(
-            ['user_id' => $request->user()->id, 'status' => 'pending']
-        );
-
-        return response()->json($rental, 201);
-    }
-
-    // صاحب العقار بيقبل أو بيرفض
-    public function update(Request $request, RentalRequest $rentalRequest)
-    {
-        abort_unless($rentalRequest->property->user_id === $request->user()->id, 403);
-        abort_unless($rentalRequest->status === 'pending', 422, 'Request already answered');
-        $data = $request->validate(['status' => 'required|in:accepted,rejected']);
-
-        if ($data['status'] === 'accepted') {
-            abort_unless($rentalRequest->property->status === 'available', 422, 'Property is not available');
-            $rentalRequest->property->update(['status' => 'under_rent']);
-        }
-
-        $rentalRequest->update($data);
-
-        return $rentalRequest;
+                Select::make('status')
+                    ->label('حالة الطلب')
+                    ->options([
+                        'pending' => 'قيد الانتظار (Pending)',
+                        'accepted' => 'مقبول (Accepted)',
+                        'rejected' => 'مرفوض (Rejected)',
+                    ])
+                    ->default('pending')
+                    ->required(),
+            ]);
     }
 }

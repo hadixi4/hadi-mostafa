@@ -12,7 +12,7 @@ class PropertyImage extends Model
     ];
 //الصوره تتبع لعقار واحد
     public function property(){
-        return $this->belongsto(Property::class);
+        return $this->belongsTo(Property::class);
     }
     
 }

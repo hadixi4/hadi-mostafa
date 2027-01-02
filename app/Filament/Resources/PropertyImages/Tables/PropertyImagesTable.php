@@ -15,7 +15,7 @@ class PropertyImagesTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image'),
+               ImageColumn::make('image')->disk('public'),
                 TextColumn::make('property_id')
                     ->numeric()
                     ->sortable(),

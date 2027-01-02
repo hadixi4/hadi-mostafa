@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\PropertyImages\Schemas;
 
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 
 class PropertyImageForm
@@ -12,12 +12,18 @@ class PropertyImageForm
     {
         return $schema
             ->components([
+                Select::make('property_id')
+                    ->label('العقار')
+                    ->relationship('property', 'title')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
                 FileUpload::make('image')
                     ->image()
-                    ->required(),
-                TextInput::make('property_id')
+                    ->disk('public')
+                    ->directory('property-images')
                     ->required()
-                    ->numeric(),
+                    ->columnSpanFull(),
             ]);
     }
 }
